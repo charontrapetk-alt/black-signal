@@ -22,7 +22,6 @@
 }
 
 * { box-sizing:border-box; }
-
 html { scroll-behavior:smooth; }
 
 body {
@@ -37,7 +36,6 @@ body {
 }
 
 a { color:inherit;text-decoration:none; }
-
 .wrap { max-width:1180px;margin:auto;padding:0 24px; }
 
 header {
@@ -333,7 +331,7 @@ footer {
   flex-wrap:wrap;
 }
 
-/* LECTEUR DE CHAPITRES */
+/* LECTEUR */
 
 .modal {
   display:none;
@@ -388,9 +386,7 @@ footer {
   cursor:pointer;
 }
 
-.loading {
-  color:var(--green);
-}
+.loading { color:var(--green); }
 
 @media(max-width:700px) {
   nav .links { gap:12px;font-size:15px; }
@@ -514,15 +510,15 @@ Les chapitres complets seront ajoutés au fur et à mesure.
 <article class="card" style="--accent:var(--blue)">
 <div class="num">DOSSIER 002</div>
 <h3>Les premières traces</h3>
-<p>Des indices inquiétants apparaissent. WATCHER détecte une présence près de la maison des Cross.</p>
-<span class="status">RÉSUMÉ DISPONIBLE</span><br>
-<button onclick="openReader(2)">OUVRIR LE DOSSIER ↗</button>
+<p>Une enquête mystérieuse commence. Certains indices semblent cacher bien plus qu'ils ne révèlent.</p>
+<span class="status">CHAPITRE COMPLET</span><br>
+<button onclick="openReader(2)">LIRE LE CHAPITRE ↗</button>
 </article>
 
 <article class="card" style="--accent:var(--purple)">
 <div class="num">DOSSIER 003</div>
 <h3>La course contre le temps</h3>
-<p>Solina a disparu. Aiden découvre un compte à rebours et comprend que chaque minute compte.</p>
+<p>Une menace inattendue bouleverse le quotidien d'Aiden. Chaque décision pourrait tout changer.</p>
 <span class="status">RÉSUMÉ DISPONIBLE</span><br>
 <button onclick="openReader(3)">OUVRIR LE DOSSIER ↗</button>
 </article>
@@ -530,7 +526,7 @@ Les chapitres complets seront ajoutés au fur et à mesure.
 <article class="card" style="--accent:var(--green)">
 <div class="num">DOSSIER 004</div>
 <h3>Une nouvelle existence</h3>
-<p>Solina découvre les conséquences du projet LUNA et tente de reprendre le contrôle de son destin.</p>
+<p>Prisonnière d'un univers qu'elle ne comprend pas, une jeune fille découvre que rien n'est réellement ce qu'il semble être.</p>
 <span class="status">RÉSUMÉ DISPONIBLE</span><br>
 <button onclick="openReader(4)">OUVRIR LE DOSSIER ↗</button>
 </article>
@@ -538,7 +534,7 @@ Les chapitres complets seront ajoutés au fur et à mesure.
 <article class="card" style="--accent:var(--red)">
 <div class="num">DOSSIER 005</div>
 <h3>Derrière le masque</h3>
-<p>Aiden poursuit ses recherches tandis que sa relation avec Maya devient de plus en plus ambiguë.</p>
+<p>Aiden poursuit ses recherches tandis que les secrets et les tensions menacent de bouleverser son enquête.</p>
 <span class="status">EN PRÉPARATION</span><br>
 <button onclick="openReader(5)">OUVRIR LE DOSSIER ↗</button>
 </article>
@@ -594,34 +590,30 @@ chaque révélation peut changer toute l'histoire.
 /* FICHIERS DES CHAPITRES */
 
 const chapters = {
-  1: "chapitres/chapitre-1.md"
+  1: "chapitres/chapitre-1.md",
+  2: "chapitres/chapitre-2.md"
 };
 
 /* RÉSUMÉS DES AUTRES CHAPITRES */
 
 const summaries = {
-  2: [
-    "Les premières traces",
-    "Au commissariat, Aiden et Maya examinent les indices d'une affaire inquiétante. Pendant ce temps, Solina utilise WATCHER et remarque une présence suspecte près de chez elle."
-  ],
   3: [
     "La course contre le temps",
-    "Solina a été enlevée. Aiden découvre une demande de rançon et tente de retrouver sa fille avant la fin du compte à rebours."
+    "Une menace inattendue bouleverse le quotidien d'Aiden. Face à une situation qui lui échappe, il va devoir prendre des décisions difficiles."
   ],
   4: [
     "Une nouvelle existence",
-    "Retenue par NULL, Solina découvre son nouveau corps cybernétique et rencontre Luna, une intelligence artificielle liée à un mystérieux projet."
+    "Prisonnière d'un univers qu'elle ne comprend pas, une jeune fille découvre que rien n'est réellement ce qu'il semble être."
   ],
   5: [
     "Derrière le masque",
-    "En parallèle des événements vécus par Solina, Aiden poursuit ses recherches et tente de comprendre les secrets qui entourent sa disparition."
+    "Aiden poursuit ses recherches tandis que les secrets et les tensions menacent de bouleverser son enquête."
   ]
 };
 
-/* CONVERSION SIMPLE DU MARKDOWN EN HTML */
+/* CONVERSION MARKDOWN EN HTML */
 
 function markdownToHTML(text) {
-
   const safeText = text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -630,9 +622,7 @@ function markdownToHTML(text) {
   return safeText
     .split(/\n\s*\n/)
     .map(block => {
-
       block = block.trim();
-
       if (!block) return "";
 
       if (block.startsWith("### ")) {
@@ -647,18 +637,10 @@ function markdownToHTML(text) {
         return "<h2>" + block.slice(2) + "</h2>";
       }
 
-      block = block.replace(
-        /\*\*(.*?)\*\*/g,
-        "<strong>$1</strong>"
-      );
-
-      block = block.replace(
-        /\*(.*?)\*/g,
-        "<em>$1</em>"
-      );
+      block = block.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      block = block.replace(/\*(.*?)\*/g, "<em>$1</em>");
 
       return "<p>" + block.replace(/\n/g, "<br>") + "</p>";
-
     })
     .join("");
 }
@@ -666,7 +648,6 @@ function markdownToHTML(text) {
 /* OUVERTURE D'UN CHAPITRE */
 
 async function openReader(n) {
-
   const modal = document.getElementById("modal");
   const title = document.getElementById("readerTitle");
   const number = document.getElementById("readerNum");
@@ -678,12 +659,8 @@ async function openReader(n) {
   title.textContent = "Chargement...";
   content.innerHTML = '<p class="loading">Récupération du chapitre...</p>';
 
-  /* CHAPITRE 1 : TEXTE COMPLET */
-
   if (chapters[n]) {
-
     try {
-
       const url =
         "https://raw.githubusercontent.com/charontrapetk-alt/black-signal/main/"
         + chapters[n];
@@ -696,25 +673,22 @@ async function openReader(n) {
 
       const text = await response.text();
 
-      title.textContent = "Le commencement";
+      title.textContent = n === 1
+        ? "Le commencement"
+        : "Les premières traces";
+
       content.innerHTML = markdownToHTML(text);
 
     } catch (error) {
-
       title.textContent = "Erreur de chargement";
-
       content.textContent =
-        "Impossible de charger le chapitre. Vérifie que le fichier existe bien dans le dépôt GitHub.";
-
+        "Impossible de charger le chapitre. Vérifie que le fichier existe dans le dépôt GitHub.";
     }
 
     return;
   }
 
-  /* AUTRES CHAPITRES : RÉSUMÉS */
-
   if (summaries[n]) {
-
     title.textContent = summaries[n][0];
 
     content.innerHTML =
@@ -726,7 +700,6 @@ async function openReader(n) {
 
   title.textContent = "Dossier indisponible";
   content.textContent = "Ce dossier n'existe pas encore.";
-
 }
 
 /* FERMETURE DU LECTEUR */
@@ -735,7 +708,7 @@ function closeReader() {
   document.getElementById("modal").classList.remove("open");
 }
 
-/* FERMETURE AVEC LA TOUCHE ÉCHAP */
+/* FERMETURE AVEC ÉCHAP */
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
