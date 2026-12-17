@@ -388,6 +388,30 @@ footer {
 
 .loading { color:var(--green); }
 
+/* COMMENTAIRES GISCUS */
+
+.comments-section {
+  margin-top:45px;
+  padding-top:25px;
+  border-top:1px solid var(--line);
+}
+
+.comments-section h3 {
+  font-family:Orbitron,sans-serif;
+  color:var(--green);
+  font-size:18px;
+  margin-bottom:20px;
+}
+
+.giscus {
+  width:100%;
+  min-height:150px;
+}
+
+.giscus-frame {
+  width:100%;
+}
+
 @media(max-width:700px) {
   nav .links { gap:12px;font-size:15px; }
   .hero { min-height:560px; }
@@ -582,6 +606,13 @@ chaque révélation peut changer toute l'histoire.
 <h2 id="readerTitle"></h2>
 <div id="readerContent"></div>
 
+<!-- COMMENTAIRES DU CHAPITRE -->
+
+<div class="comments-section" id="commentsSection" style="display:none;">
+<h3>DISCUSSION DU DOSSIER</h3>
+<div class="giscus" id="giscusContainer"></div>
+</div>
+
 </div>
 </div>
 
@@ -592,6 +623,16 @@ chaque révélation peut changer toute l'histoire.
 const chapters = {
   1: "chapitres/chapitre-1.md",
   2: "chapitres/chapitre-2.md"
+};
+
+/* TITRES DES CHAPITRES */
+
+const chapterTitles = {
+  1: "Le commencement",
+  2: "Les premières traces",
+  3: "La course contre le temps",
+  4: "Une nouvelle existence",
+  5: "Derrière le masque"
 };
 
 /* RÉSUMÉS DES AUTRES CHAPITRES */
@@ -645,6 +686,46 @@ function markdownToHTML(text) {
     .join("");
 }
 
+/* CHARGEMENT DES COMMENTAIRES GISCUS */
+
+function loadGiscus(chapterNumber) {
+  const section = document.getElementById("commentsSection");
+  const container = document.getElementById("giscusContainer");
+
+  section.style.display = "block";
+
+  // Supprime l'ancienne discussion lorsqu'on change de chapitre.
+  container.innerHTML = "";
+
+  const script = document.createElement("script");
+
+  script.src = "https://giscus.app/client.js";
+  script.async = true;
+  script.crossOrigin = "anonymous";
+
+  script.setAttribute("data-repo", "charontrapetk-alt/black-signal");
+  script.setAttribute("data-repo-id", "R_kgDOWXnHog");
+  script.setAttribute("data-category", "Announcements");
+  script.setAttribute("data-category-id", "DIC_kwDOWXnHos4DNu6-");
+
+  // Chaque chapitre possède sa propre discussion.
+  script.setAttribute("data-mapping", "specific");
+  script.setAttribute(
+    "data-term",
+    "BLACK SIGNAL - Chapitre " + chapterNumber + " : " + chapterTitles[chapterNumber]
+  );
+
+  script.setAttribute("data-strict", "0");
+  script.setAttribute("data-reactions-enabled", "1");
+  script.setAttribute("data-emit-metadata", "0");
+  script.setAttribute("data-input-position", "top");
+  script.setAttribute("data-theme", "dark");
+  script.setAttribute("data-lang", "fr");
+  script.setAttribute("data-loading", "lazy");
+
+  container.appendChild(script);
+}
+
 /* OUVERTURE D'UN CHAPITRE */
 
 async function openReader(n) {
@@ -658,6 +739,9 @@ async function openReader(n) {
   number.textContent = "DOSSIER 00" + n;
   title.textContent = "Chargement...";
   content.innerHTML = '<p class="loading">Récupération du chapitre...</p>';
+
+  document.getElementById("commentsSection").style.display = "none";
+  document.getElementById("giscusContainer").innerHTML = "";
 
   if (chapters[n]) {
     try {
@@ -673,10 +757,7 @@ async function openReader(n) {
 
       const text = await response.text();
 
-      title.textContent = n === 1
-        ? "Le commencement"
-        : "Les premières traces";
-
+      title.textContent = chapterTitles[n];
       content.innerHTML = markdownToHTML(text);
 
     } catch (error) {
@@ -685,6 +766,7 @@ async function openReader(n) {
         "Impossible de charger le chapitre. Vérifie que le fichier existe dans le dépôt GitHub.";
     }
 
+    loadGiscus(n);
     return;
   }
 
@@ -695,6 +777,7 @@ async function openReader(n) {
       "<p>" + summaries[n][1] + "</p>" +
       "<p><strong>Le texte intégral sera publié prochainement.</strong></p>";
 
+    loadGiscus(n);
     return;
   }
 
